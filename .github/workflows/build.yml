@@ -1,0 +1,19 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+      - name: Build
+        run: cmake --build build --config Release --target VocalStutter_VST3 -j 4
+      - name: Zip plugin
+        run: ditto -c -k --keepParent "build/VocalStutter_artefacts/VST3/Vocal Stutter.vst3" VocalStutter-vst3.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VocalStutter-vst3
+          path: VocalStutter-vst3.zip
